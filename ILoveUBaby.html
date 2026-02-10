@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Be My Valentine? ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: #ffeef2;
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            text-align: center;
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Pacifico', cursive;
+            color: #d63384;
+            font-size: 3rem;
+            margin-bottom: 20px;
+            animation: fadeIn 1.5s ease;
+        }
+
+        .gif-container img {
+            width: 260px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            animation: fadeIn 2s ease;
+            transition: transform 1.2s ease;
+        }
+
+        /* GROW ANIMATION */
+        .grow {
+            transform: scale(1.35);
+        }
+
+        .btn-container {
+            margin-top: 30px;
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            animation: fadeIn 2.5s ease;
+            position: relative;
+        }
+
+        button {
+            padding: 15px 35px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        #yesBtn {
+            background-color: #ffcc00;
+            color: white;
+            z-index: 10;
+            box-shadow: 0 0 15px #ffd700, 0 0 30px #ffea00;
+            transition: transform 0.2s, box-shadow 0.3s ease-in-out;
+        }
+
+        #yesBtn:hover {
+            transform: scale(1.15);
+            box-shadow: 0 0 25px #ffea00, 0 0 50px #fff5a3;
+        }
+
+        #noBtn {
+            background-color: #adb5bd;
+            color: white;
+            position: relative;
+            z-index: 10;
+            transition: transform 0.2s ease, left 0.25s ease, top 0.25s ease;
+        }
+
+        #yippee {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-top: 20px;
+            animation: flash 0.4s infinite;
+            display: none;
+        }
+
+        @keyframes flash {
+            0% { color: #ff4d6d; }
+            25% { color: #ffb3c1; }
+            50% { color: #ff758f; }
+            75% { color: #d63384; }
+            100% { color: #ff4d6d; }
+        }
+
+        .heart {
+            position: absolute;
+            color: #ff4d6d;
+            font-size: 20px;
+            animation: floatUp 4s linear infinite;
+            opacity: 0.8;
+            pointer-events: none;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-800px); opacity: 0; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #loveMessage {
+            font-size: 2rem;
+            margin-top: 10px;
+            color: #d63384;
+            display: none;
+            animation: fadeIn 2s ease;
+        }
+
+        #fireworks {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1 id="question">Alessandra my love, would you be my Valentine?</h1>
+
+    <div class="gif-container">
+        <img id="mainGif" src="https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExempldDk4ZTVncmd5MWxlM3FsOW5oNnN2M2hwYnRhZWtqNHF1amx1cSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/qqpiVsIoILNgpBaiaF/giphy.gif" alt="Cute GIF">
+    </div>
+
+    <div class="btn-container">
+        <button id="yesBtn" onclick="handleYes()">Yes</button>
+        <button id="noBtn">No</button>
+    </div>
+
+    <canvas id="fireworks"></canvas>
+
+    <!-- Hidden YouTube player -->
+    <iframe 
+        id="yesSong"
+        width="1" height="1"
+        style="opacity:0; position:absolute;"
+        src=""
+        allow="autoplay"
+    ></iframe>
+
+    <!-- HEARTBEAT SOUND -->
+    <audio id="heartbeat" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_7f1e3f3f57.mp3?filename=heartbeat-110124.mp3"></audio>
+
+    <div id="yippee">YIPPIEEEE</div>
+    <div id="loveMessage">can’t wait to see you :*</div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const mainGif = document.getElementById('mainGif');
+        const question = document.getElementById('question');
+        const yippee = document.getElementById('yippee');
+        const loveMessage = document.getElementById('loveMessage');
+        const fireworksCanvas = document.getElementById('fireworks');
+        const heartbeat = document.getElementById('heartbeat');
+
+        fireworksCanvas.width = window.innerWidth;
+        fireworksCanvas.height = window.innerHeight;
+
+        let noBtnActivated = false;
+
+        document.addEventListener('mousemove', (e) => {
+            const rect = noBtn.getBoundingClientRect();
+            const distance = Math.hypot(
+                e.clientX - (rect.left + rect.width / 2),
+                e.clientY - (rect.top + rect.height / 2)
+            );
+
+            if (distance < 150) {
+                if (!noBtnActivated) {
+                    noBtnActivated = true;
+                    noBtn.style.position = 'fixed';
+                }
+                moveButtonSmooth();
+            }
+        });
+
+        function moveButtonSmooth() {
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+
+            noBtn.style.left = `${x}px`;
+            noBtn.style.top = `${y}px`;
+            noBtn.style.transform = "scale(1.1)";
+            setTimeout(() => noBtn.style.transform = "scale(1)", 150);
+        }
+
+        function fireworks() {
+            fireworksCanvas.style.display = "block";
+
+            const duration = 3500;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 12,
+                    angle: Math.random() * 360,
+                    spread: 90,
+                    startVelocity: 45,
+                    ticks: 150,
+                    origin: { x: Math.random(), y: Math.random() },
+                    colors: ['#ff4d6d', '#ff758f', '#ffb3c1', '#ffffff']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            })();
+        }
+
+        function handleYes() {
+            mainGif.src = "https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExd2FvZXFrc3N3anRjZ2sxZ2N2bnd6MHJ3a2pqaXhtdjNmdWQ2cTVodSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/l3vRlT2k2L35Cnn5C/giphy.gif";
+
+            question.innerHTML = "TE AMO MI AMOR ❤️";
+
+            document.querySelector('.btn-container').style.display = 'none';
+
+            yippee.style.display = 'block';
+            loveMessage.style.display = 'block';
+
+            // GIF GROW EFFECT
+            mainGif.classList.add("grow");
+
+            // HEARTBEAT SOUND
+            heartbeat.volume = 0.5;
+            heartbeat.loop = true;
+            heartbeat.play();
+
+            fireworks();
+
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#ff4d6d', '#ff758f', '#ffb3c1']
+            });
+
+            // Auto-play music instantly
+            document.getElementById("yesSong").src =
+                "https://www.youtube.com/embed/jlw5uDg4izI?autoplay=1&mute=0&loop=1&playlist=jlw5uDg4izI";
+        }
+
+        setInterval(() => {
+            const heart = document.createElement("div");
+            heart.classList.add("heart");
+            heart.innerHTML = "❤️";
+            heart.style.left = Math.random() * window.innerWidth + "px";
+            heart.style.bottom = "0px";
+            heart.style.fontSize = (20 + Math.random() * 20) + "px";
+            document.body.appendChild(heart);
+
+            setTimeout(() => heart.remove(), 4000);
+        }, 300);
+    </script>
+
+</body>
+</html>
